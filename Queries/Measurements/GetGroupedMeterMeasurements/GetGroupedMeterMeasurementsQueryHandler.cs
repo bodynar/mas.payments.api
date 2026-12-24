@@ -45,6 +45,7 @@ namespace MAS.Payments.Queries
             var filteredMeasurements =
                 await Repository
                    .Where(filter)
+                   .Include(x => x.MeasurementType)
                    .ToListAsync();
 
             var result = new List<GetGroupedMeterMeasurementsResponse>();

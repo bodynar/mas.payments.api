@@ -1,11 +1,15 @@
 namespace MAS.Payments.Queries
 {
+    using System.Linq;
     using System.Threading.Tasks;
 
     using MAS.Payments.DataBase;
     using MAS.Payments.DataBase.Access;
     using MAS.Payments.Infrastructure;
     using MAS.Payments.Infrastructure.Query;
+    using MAS.Payments.Infrastructure.Specification;
+
+    using Microsoft.EntityFrameworkCore;
 
     internal class GetMeterMeasurementQueryHandler : BaseQueryHandler<GetMeterMeasurementQuery, GetMeterMeasurementResponse>
     {
@@ -20,7 +24,10 @@ namespace MAS.Payments.Queries
 
         public override async Task<GetMeterMeasurementResponse> HandleAsync(GetMeterMeasurementQuery query)
         {
-            var item = await Repository.Get(query.Id);
+            var item = await Repository
+                .Where(new CommonSpecification<MeterMeasurement>(x => x.Id == query.Id))
+                .Include(x => x.MeasurementType)
+                .FirstOrDefaultAsync();
 
             return new GetMeterMeasurementResponse
             {

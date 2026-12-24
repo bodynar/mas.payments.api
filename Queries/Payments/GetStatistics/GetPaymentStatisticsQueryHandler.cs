@@ -142,13 +142,13 @@ namespace MAS.Payments.Queries
                     }
                     foreach (var monthNumber in months)
                     {
-                        var item = yearGroup.FirstOrDefault(x => x.Date.Month == monthNumber);
+                        var monthItems = yearGroup.Where(x => x.Date.Month == monthNumber).ToList();
 
                         typeStatisticsItem.StatisticsData.Add(new PaymentStatisticsDataItem
                         {
                             Year = yearGroup.Key,
                             Month = monthNumber,
-                            Amount = item?.Amount
+                            Amount = monthItems.Count == 0 ? (double?)null : monthItems.Sum(x => x.Amount)
                         });
                     }
                 }

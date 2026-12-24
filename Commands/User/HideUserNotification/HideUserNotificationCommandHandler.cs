@@ -9,6 +9,8 @@
     using MAS.Payments.Infrastructure;
     using MAS.Payments.Infrastructure.Command;
 
+    using Microsoft.EntityFrameworkCore;
+
     public class HideUserNotificationCommandHandler : BaseCommandHandler<HideUserNotificationCommand>
     {
         private IRepository<UserNotification> Repository { get; }
@@ -21,10 +23,12 @@
 
         public override async Task HandleAsync(HideUserNotificationCommand command)
         {
-            var notificationsToHide = 
-                Repository.Where(
-                    new CommonSpecification.IdIn<UserNotification>(command.Ids)
-                );
+            var notificationsToHide =
+                await Repository
+                    .Where(
+                        new CommonSpecification.IdIn<UserNotification>(command.Ids)
+                    )
+                    .ToListAsync();
 
             var foundIds = notificationsToHide.Select(x => x.Id).ToList();
 

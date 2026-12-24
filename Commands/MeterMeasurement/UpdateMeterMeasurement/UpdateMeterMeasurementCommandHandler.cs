@@ -31,7 +31,7 @@
         {
             var measurement = await Repository.Get(command.Id);
 
-            await ValidateAsync(measurement, command);
+            var measurementType = await ValidateAsync(measurement, command);
 
             var isMeasurementChanged = measurement.Measurement != command.Measurement;
             var isMonthChanged = !measurement.Date.Date.Equals(command.Date);
@@ -49,7 +49,7 @@
 
                 if (itemWithSameType != null)
                 {
-                    throw new CommandExecutionException(CommandType, $"Measurement with type \"{itemWithSameType.MeasurementType.Name}\" is already defined for \"{command.Date:MMMMM yyyy}\"");
+                    throw new CommandExecutionException(CommandType, $"Measurement with type \"{measurementType.Name}\" is already defined for \"{command.Date:MMMMM yyyy}\"");
                 }
             }
 
@@ -95,7 +95,7 @@
             }
         }
 
-        private async Task ValidateAsync(MeterMeasurement measurement, UpdateMeterMeasurementCommand command)
+        private async Task<MeterMeasurementType> ValidateAsync(MeterMeasurement measurement, UpdateMeterMeasurementCommand command)
         {
             if (measurement == null)
             {
@@ -107,8 +107,8 @@
                 throw new ArgumentException($"Value must be greater than 0.");
             }
 
-            _ =
-                MeterMeasurementTypeRepository.Get(command.MeterMeasurementTypeId)
+            var measurementType =
+                await MeterMeasurementTypeRepository.Get(command.MeterMeasurementTypeId)
                 ?? throw new EntityNotFoundException(typeof(MeterMeasurementType), command.MeterMeasurementTypeId);
 
             var measurementOnSpecifiedMonth =
@@ -120,7 +120,7 @@
 
             if (measurementOnSpecifiedMonth != null)
             {
-                throw new ArgumentException($"Measurement record for {measurementOnSpecifiedMonth.MeasurementType.Name} {command.Date:MMMM yyyy} is already exist.");
+                throw new ArgumentException($"Measurement record for {measurementType.Name} {command.Date:MMMM yyyy} is already exist.");
             }
 
             var previousTypeValue =
@@ -138,6 +138,8 @@
             {
                 throw new ArgumentException($"Measurement value \"{command.Measurement}\" must be less than next \"{closestNextMeasurement.Measurement}\".");
             }
+
+            return measurementType;
         }
     }
 }

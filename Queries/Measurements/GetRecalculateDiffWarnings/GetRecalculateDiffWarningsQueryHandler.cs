@@ -38,8 +38,8 @@ namespace MAS.Payments.Queries.Measurements
 
             var typeIds = measurementItems.Select(m => m.MeterMeasurementTypeId).Distinct().ToList();
             var prevDates = measurementItems.Select(m => m.Date.AddMonths(-1)).ToList();
-            var minDate = new DateTime(prevDates.Min().Year, prevDates.Min().Month, 1);
-            var maxDate = new DateTime(prevDates.Max().Year, prevDates.Max().Month, 1).AddMonths(1);
+            var minDate = new DateTime(prevDates.Min().Year, prevDates.Min().Month, 1, 0, 0, 0, DateTimeKind.Utc);
+            var maxDate = new DateTime(prevDates.Max().Year, prevDates.Max().Month, 1, 0, 0, 0, DateTimeKind.Utc).AddMonths(1);
 
             var previousMeasurements = await Repository
                 .Where(new CommonSpecification<MeterMeasurement>(x =>

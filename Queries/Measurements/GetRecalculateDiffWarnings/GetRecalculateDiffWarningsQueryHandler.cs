@@ -51,10 +51,19 @@ namespace MAS.Payments.Queries.Measurements
             var previousLookup = previousMeasurements
                 .ToLookup(x => (x.MeterMeasurementTypeId, x.Date.Year, x.Date.Month));
 
+            // The warning is read by the user, who knows a meter by its name and not by an id
+            var typeNames = (await GetRepository<MeterMeasurementType>()
+                    .Where(new CommonSpecification<MeterMeasurementType>(x => typeIds.Contains(x.Id)))
+                    .ToListAsync())
+                .ToDictionary(x => x.Id, x => x.Name);
+
             var warnings = new List<string>();
 
             foreach (var measurementItem in measurementItems)
             {
+                var typeName = typeNames.GetValueOrDefault(measurementItem.MeterMeasurementTypeId)
+                    ?? measurementItem.MeterMeasurementTypeId.ToString();
+
                 var prevDate = measurementItem.Date.AddMonths(-1);
                 var key = (measurementItem.MeterMeasurementTypeId, prevDate.Year, prevDate.Month);
 
@@ -66,12 +75,12 @@ namespace MAS.Payments.Queries.Measurements
                 {
                     if (previousItem.Measurement >= measurementItem.Measurement)
                     {
-                        warnings.Add($"[{measurementItem.MeterMeasurementTypeId} - {measurementItem.Date:MMMM yyyy}]: Value is less than previous one");
+                        warnings.Add($"[{typeName} - {measurementItem.Date:MMMM yyyy}]: Value is less than previous one");
                     }
                 }
                 else
                 {
-                    warnings.Add($"[{measurementItem.MeterMeasurementTypeId} - {measurementItem.Date:MMMM yyyy}]: Previous measurement not found");
+                    warnings.Add($"[{typeName} - {measurementItem.Date:MMMM yyyy}]: Previous measurement not found");
                 }
             }
 

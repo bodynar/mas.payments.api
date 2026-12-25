@@ -31,7 +31,11 @@ namespace MAS.Payments.Infrastructure.Command
             }
             catch (Exception e)
             {
-                Log.Error(e, "Error executing command {CommandName}", commandType.Name);
+                // A refused request is written to the log once, by ExceptionHandlerMiddleware, as a warning
+                if (!RequestFault.Is(e))
+                {
+                    Log.Error(e, "Error executing command {CommandName}", commandType.Name);
+                }
 
                 throw new CommandExecutionException(
                     commandType,
